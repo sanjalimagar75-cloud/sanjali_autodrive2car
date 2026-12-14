@@ -44,6 +44,7 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
    - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
 
 4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**
+5. Two car moving link=https://youtu.be/4ZSzDftGLkg
    - Pure Pursuit (`wheelbase_m = 0.33`, `min_lookahead_m = 0.62` tuned for Track 2's `0.427 m` minimum chicane radius) with Smith command-history forward delay compensation (`pipeline_delay_sec = 0.35 s`) and curvature-lookahead speed scheduling.
    - Multi-vehicle Unity scene setup (`SetupTrack2_2Cars.cs`) + AutoDRIVE ROS 2 dual-car bridge (`f1tenth_1` Black, `f1tenth_2` Cyan) racing simultaneously with zero collisions (`1.418 m` minimum racing gap).
 
