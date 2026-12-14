@@ -1,0 +1,44 @@
+Running 2-Car 10-Lap Race on Track 2 (Bag: /home/user/.gemini/antigravity/scratch/f1tenth_track2_project/rosbags/track2_2cars_10laps_20261215_031450)
+[CAR 1] [WARN] [1797272093.745439890] [pid_controller_node]: Non-ideal bridge: tail curvature 0.88 1/m (limit 1.40), joint kink 27° (limit 25°). Using the best available; consider loop_bridge_mode:="hermite".
+[CAR 2] [WARN] [1797272093.745428114] [pid_controller_car2]: Non-ideal bridge: tail curvature 0.88 1/m (limit 1.40), joint kink 27° (limit 25°). Using the best available; consider loop_bridge_mode:="hermite".
+[CAR 2] [INFO] [1797272093.745932703] [pid_controller_car2]: Loop closed: 1 tail point(s) trimmed, 12 bridge point(s) inserted over a gap of 1.41 m in "straight" mode (bridge curvature 0.00 1/m, tail 0.88 1/m, joint kink 27°). Final path: 387 points.
+[CAR 1] [INFO] [1797272093.746140928] [pid_controller_node]: Loop closed: 1 tail point(s) trimmed, 12 bridge point(s) inserted over a gap of 1.41 m in "straight" mode (bridge curvature 0.00 1/m, tail 0.88 1/m, joint kink 27°). Final path: 387 points.
+[CAR 2] [INFO] [1797272093.752208328] [pid_controller_car2]: Trajectory loaded from CSV: 387 points (/home/user/.gemini/antigravity/scratch/f1tenth_track2_project/waypoints/smoothed_path.csv)
+[CAR 1] [INFO] [1797272093.755304754] [pid_controller_node]: Trajectory loaded from CSV: 387 points (/home/user/.gemini/antigravity/scratch/f1tenth_track2_project/waypoints/smoothed_path.csv)
+[CAR 1] [INFO] [1797272122.456318105] [pid_controller_node]: 🏁 Lap 1 completed | time: 28.650 s
+[CAR 2] [INFO] [1797272124.253745470] [pid_controller_car2]: 🏁 Lap 1 completed | time: 30.450 s
+[CAR 1] [INFO] [1797272150.556123186] [pid_controller_node]: 🏁 Lap 2 completed | time: 28.100 s  ⭐ best time
+[CAR 2] [INFO] [1797272152.803597267] [pid_controller_car2]: 🏁 Lap 2 completed | time: 28.550 s  ⭐ best time
+[CAR 1] [INFO] [1797272178.756574419] [pid_controller_node]: 🏁 Lap 3 completed | time: 28.200 s
+[CAR 2] [INFO] [1797272181.403608382] [pid_controller_car2]: 🏁 Lap 3 completed | time: 28.600 s
+[CAR 1] [INFO] [1797272206.406854857] [pid_controller_node]: 🏁 Lap 4 completed | time: 27.650 s  ⭐ best time
+[CAR 2] [INFO] [1797272209.953026943] [pid_controller_car2]: 🏁 Lap 4 completed | time: 28.550 s  ⭐ best time
+[CAR 1] [INFO] [1797272234.306587174] [pid_controller_node]: 🏁 Lap 5 completed | time: 27.900 s
+[CAR 2] [INFO] [1797272238.503597216] [pid_controller_car2]: 🏁 Lap 5 completed | time: 28.550 s
+[CAR 1] [INFO] [1797272262.156391344] [pid_controller_node]: 🏁 Lap 6 completed | time: 27.850 s
+[CAR 2] [INFO] [1797272266.853582063] [pid_controller_car2]: 🏁 Lap 6 completed | time: 28.350 s  ⭐ best time
+[CAR 1] [INFO] [1797272289.906295434] [pid_controller_node]: 🏁 Lap 7 completed | time: 27.750 s
+[CAR 2] [INFO] [1797272295.404052322] [pid_controller_car2]: 🏁 Lap 7 completed | time: 28.550 s
+[CAR 1] [INFO] [1797272317.706197523] [pid_controller_node]: 🏁 Lap 8 completed | time: 27.800 s
+[CAR 2] [INFO] [1797272323.903373713] [pid_controller_car2]: 🏁 Lap 8 completed | time: 28.500 s
+[CAR 1] [INFO] [1797272345.556064548] [pid_controller_node]: 🏁 Lap 9 completed | time: 27.850 s
+[CAR 2] [INFO] [1797272352.403310190] [pid_controller_car2]: 🏁 Lap 9 completed | time: 28.500 s
+[CAR 1] [INFO] [1797272373.356367353] [pid_controller_node]: 🏁 Lap 10 completed | time: 27.800 s
+[CAR 1] [INFO] [1797272373.356602367] [pid_controller_node]: 🎉 Completed target 10 laps! Best lap: 27.650 s. Stopping.
+[CAR 2] Traceback (most recent call last):
+[CAR 2]   File "/home/user/autodrive_ws/install/f1tenth_pid_controller/lib/f1tenth_pid_controller/pid_controller_node", line 33, in <module>
+[CAR 2]     sys.exit(load_entry_point('f1tenth_pid_controller==1.0.0', 'console_scripts', 'pid_controller_node')())
+[CAR 2]   File "/home/user/autodrive_ws/install/f1tenth_pid_controller/lib/python3.10/site-packages/f1tenth_pid_controller/pid_controller_node.py", line 1396, in main
+[CAR 2]     rclpy.spin(node)
+[CAR 2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 229, in spin
+[CAR 2]     executor.spin_once()
+[CAR 2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 812, in spin_once
+[CAR 2]     self._spin_once_impl(timeout_sec)
+[CAR 2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 801, in _spin_once_impl
+[CAR 2]     handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+[CAR 2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+[CAR 2]     return next(self._cb_iter)
+[CAR 2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 685, in _wait_for_ready_callbacks
+[CAR 2]     raise ExternalShutdownException()
+[CAR 2] rclpy.executors.ExternalShutdownException
+[CAR 2] [ros2run]: Process exited with failure 1

@@ -1,0 +1,53 @@
+# F1TENTH Autonomous Racing — Track 2 (`Track2_F1Tenth.fbx`)
+
+Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, videos, maps, waypoints, and ROSBags for **Track 2 (`Track2_F1Tenth.fbx`)**, covering:
+1. **Mapping** (Full-circuit LiDAR occupancy grid + zero-drift `0.05 m/px` `map`-frame grid)
+2. **Global Path Planning** (Centering-weighted 8-connected Dijkstra with `robot_radius = 0.40 m`)
+3. **Path Smoothing** (Douglas-Peucker simplification + $C^1$ PCHIP spline interpolation)
+4. **Control & 2-Car Multi-Agent Racing** (Pure Pursuit + Smith command-history latency prediction + feedforward speed PID across 10 consecutive laps with 2 simultaneous vehicles)
+
+---
+
+## Verified Performance Summary (Track 2)
+
+| Vehicle / Run | Laps Completed | Recorded Lap Times (s) | Best Lap | Collisions | Evidence |
+|---|---:|---|---:|---:|---|
+| **2-Car Race — Car 1 (`f1tenth_1`, Black)** | **10 / 10** | `28.650`, `28.100`, `28.200`, **`27.650`**, `27.900`, `27.850`, `27.750`, `27.800`, `27.850`, `27.800` | **`27.650 s`** | **0** (`min clr = 0.320 m`, `RMS CTE = 0.180 m`) | [`evidence/test_2cars_run.log`](evidence/test_2cars_run.log) · [`videos/05_screencast_track2_2cars_hud.mp4`](videos/05_screencast_track2_2cars_hud.mp4) |
+| **2-Car Race — Car 2 (`f1tenth_2`, Cyan)** | **9 + finish** | `30.450`, `28.550`, `28.600`, `28.550`, `28.550`, **`28.350`**, `28.550`, `28.500`, `28.500` | **`28.350 s`** | **0** (`min clr = 0.335 m`, `min gap = 1.418 m`) | [`videos/04_two_cars_10laps_race.mp4`](videos/04_two_cars_10laps_race.mp4) · [`rosbags/track2_2cars_10laps_20261215_031450/`](rosbags/track2_2cars_10laps_20261215_031450/) |
+| **1-Car Full-Loop LiDAR Mapping + Stability Run** | **2+ full laps** | `28.250`, **`27.850`** | **`27.850 s`** | **0** (`519` LiDAR scans) | [`videos/01_mapping.mp4`](videos/01_mapping.mp4) · [`rosbags/track2_test1_10laps_20261215_030527/`](rosbags/track2_test1_10laps_20261215_030527/) |
+
+---
+
+## Videos (Showing Speed, Live Race, Lap Times & Fastest Lap)
+- [`videos/01_mapping.mp4`](videos/01_mapping.mp4) — Progressive full-circuit LiDAR occupancy mapping (`519` scans) and zero-drift `0.05 m/px` Track 2 map
+- [`videos/02_path_planning.mp4`](videos/02_path_planning.mp4) — Euclidean distance transform wall-clearance field and centering-weighted Dijkstra global path (`657` waypoints, `38.27 m`)
+- [`videos/03_path_smoothing.mp4`](videos/03_path_smoothing.mp4) — Douglas-Peucker simplification (`23` control pts) + PCHIP spline smoothing (`376` waypoints, **`0.550 m`** min wall clearance) and curvature profile
+- [`videos/04_two_cars_10laps_race.mp4`](videos/04_two_cars_10laps_race.mp4) — Dual-car Track 2 telemetry replay (live speeds, trajectories, gap, and lap scoreboard)
+- [`videos/05_screencast_track2_2cars_hud.mp4`](videos/05_screencast_track2_2cars_hud.mp4) — Full live AutoDRIVE Simulator screen recording (cropped cleanly to the Track 2 simulator viewport) overlaid with synced dual-car speeds (`m/s`), all 10 lap times, and fastest lap highlights (`27.650 s`, `28.350 s`)
+
+---
+
+## Technical Implementation
+
+1. **Mapping (`maps/`, `scripts/make_walled_map.py`, `code/unity_scripts/SetupTrack2.cs`):**
+   - Verified exact AutoDRIVE coordinate alignment (`ROS X = Unity Z`, `ROS Y = Unity X`) directly against live LiDAR rays (`evidence/track2_scan0_check.png`).
+   - Built `Track2_ExactMap.pgm` (`260 × 420 @ 0.05 m/px`, origin `[-6.5, -10.5, 0]`) and full-loop LiDAR map `Track2_FullLidarMap.pgm`.
+   - Added a virtual barrier at the start/finish line `(1.842, -7.395, yaw=0.0)` in [`maps/Track2_ExactMap_walled.pgm`](maps/Track2_ExactMap_walled.pgm) so global planning traverses the full 38.3 m Track 2 circuit.
+
+2. **Global Path Planning (`code/global_planner_node.py`, `waypoints/raw_path.csv`):**
+   - `robot_radius = 0.40 m` obstacle inflation + Euclidean Distance Transform centering penalty (`centering_weight = 14.0`).
+   - Planned from `(2.492, -7.395)` to `(1.192, -7.395)` yielding `657` waypoints (`38.27 m`, minimum wall clearance `0.424 m`).
+
+3. **Path Smoothing (`code/path_smoother_node.py`, `waypoints/smoothed_path.csv`, `evidence/track2_path_comparison.png`):**
+   - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator` (`points_per_meter = 10.0`, `safety_radius = 0.18 m`).
+   - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
+
+4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**
+   - Pure Pursuit (`wheelbase_m = 0.33`, `min_lookahead_m = 0.62` tuned for Track 2's `0.427 m` minimum chicane radius) with Smith command-history forward delay compensation (`pipeline_delay_sec = 0.35 s`) and curvature-lookahead speed scheduling.
+   - Multi-vehicle Unity scene setup (`SetupTrack2_2Cars.cs`) + AutoDRIVE ROS 2 dual-car bridge (`f1tenth_1` Black, `f1tenth_2` Cyan) racing simultaneously with zero collisions (`1.418 m` minimum racing gap).
+
+---
+
+## ROSBags
+- [`rosbags/track2_2cars_10laps_20261215_031450/`](rosbags/track2_2cars_10laps_20261215_031450/) — `12 MiB`, `90,637` msgs (full **10-lap 2-car Track 2 race**, 0 collisions)
+- [`rosbags/track2_test1_10laps_20261215_030527/`](rosbags/track2_test1_10laps_20261215_030527/) — `7.6 MiB`, `262.8 s`, `30,810` msgs (full-circuit 1-car LiDAR + TF + telemetry bag)
