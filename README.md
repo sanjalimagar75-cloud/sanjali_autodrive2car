@@ -1,6 +1,7 @@
 # F1TENTH Autonomous Racing — Track 2 (`Track2_F1Tenth.fbx`)
 
-Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, videos, maps, waypoints, and ROSBags for **Track 2 (`Track2_F1Tenth.fbx`)**, covering:
+Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, videos, maps, waypoints, and ROSBags for **Track 2 (`Track2_F1Tenth.fbx`)**<img width="1126" height="953" alt="Screenshot from 2026-12-03 03-19-54" src="https://github.com/user-attachments/assets/7aca234e-af9e-40a7-b472-8a52271f9ae8" />
+ covering:
 1. **Mapping** (Full-circuit LiDAR occupancy grid + zero-drift `0.05 m/px` `map`-frame grid)
 2. **Global Path Planning** (Centering-weighted 8-connected Dijkstra with `robot_radius = 0.40 m`)
 3. **Path Smoothing** (Douglas-Peucker simplification + $C^1$ PCHIP spline interpolation)
