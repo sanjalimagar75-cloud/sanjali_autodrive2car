@@ -43,7 +43,74 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
    - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator`ts_per_meter = 10.0`, `safety_radius = 0.18 m`).
    - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
  
-Run each command in its own terminal. Every terminal needs the first three lines (source, source, export).
+Run each command in its own terminal. Every terminal needs the first three lines (source, source, export).### How to open RViz (Map + Path display)
+
+Run each command in its own terminal. Every terminal needs the `source` and `export` lines shown.
+
+**Terminal 1 - publish the Track 2 map on `/map`**
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/autodrive_ws/install/setup.bash
+export ROS_DOMAIN_ID=2
+
+ros2 run nav2_map_server map_server --ros-args \
+  -p yaml_filename:=$HOME/autodrive_ws/maps/Track2_ExactMap_walled.yaml
+```
+
+**Terminal 2 - activate the map server** (same three setup lines first)
+
+```bash
+ros2 lifecycle set /map_server configure
+ros2 lifecycle set /map_server activate
+```
+
+If `nav2_map_server` is missing: `sudo apt install ros-humble-nav2-map-server`.
+
+**Terminal 3 - global planner (publishes `/raw_path`)**
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/autodrive_ws/install/setup.bash
+export ROS_DOMAIN_ID=2
+
+ros2 run <your_package> global_planner_node
+```
+
+**Terminal 4 - path smoother (publishes `/smoothed_path`)**
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/autodrive_ws/install/setup.bash
+export ROS_DOMAIN_ID=2
+
+ros2 run <your_package> path_smoother_node
+```
+
+**Terminal 5 - open RViz with the saved layout**
+
+```bash
+source /opt/ros/humble/setup.bash
+export ROS_DOMAIN_ID=2
+
+rviz2 -d ~/autodrive_ws/config/track2_path.rviz
+```
+
+The config file [`config/track2_path.rviz`](config/track2_path.rviz) sets Fixed Frame `map`, a Map display on `/map`, and Path displays on `/raw_path` (red) and `/smoothed_path`.
+
+**Or set it up by hand in RViz**
+
+1. Run `rviz2` and set **Global Options -> Fixed Frame** to `map`.
+2. **Add -> By display type -> Map**: Topic `/map`, Durability Policy `Transient Local`.
+3. **Add -> By display type -> Path**: Topic `/raw_path`, Durability Policy `Transient Local`, Color `192; 28; 40`.
+4. Add a second **Path** display on `/smoothed_path`.
+
+If nothing shows, check the topics:
+
+```bash
+ros2 topic list | grep -E "map|raw_path|smoothed_path"
+ros2 topic echo /raw_path --once
+```
    - <img width="1200" height="686" alt="image" src="https://github.com/user-attachments/assets/6029faca-abf6-426b-a1cd-f07f6b45a178" />
 
   
