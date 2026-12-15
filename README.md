@@ -42,46 +42,7 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
 3. **Path Smoothing (`code/path_smoother_node.py`, `waypoints/smoothed_path.csv`, `evidence/track2_path_comparison.png`):**
    - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator`ts_per_meter = 10.0`, `safety_radius = 0.18 m`).
    - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
-     How to open RViz (Map + Path display)
-
-Run each command in its own terminal. Every terminal needs the first three lines (source, source, export).
-
-Terminal 1 - publish the Track 2 map on /map
-
-bash
-source /opt/ros/humble/setup.bash
-source ~/autodrive_ws/install/setup.bash
-export ROS_DOMAIN_ID=2
-
-ros2 run nav2_map_server map_server --ros-args \
-  -p yaml_filename:=$HOME/autodrive_ws/maps/Track2_ExactMap_walled.yaml
-
-Then, in a second shell (same three setup lines), activate the map server:
-
-bash
-ros2 lifecycle set /map_server configure
-ros2 lifecycle set /map_server activate
-
-If nav2_map_server is missing: sudo apt install ros-humble-nav2-map-server.
-
-Terminal 2 - publish the paths (/raw_path and /smoothed_path)
-
-bash
-source /opt/ros/humble/setup.bash
-source ~/autodrive_ws/install/setup.bash
-export ROS_DOMAIN_ID=2
-
-ros2 run <your_package> global_planner_node
-ros2 run <your_package> path_smoother_node
-
-Terminal 3 - open RViz with the saved layout
-
-bash
-source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID=2
-
-rviz2 -d ~/autodrive_ws/config/track2_path.rviz
-   - <img width="1200" height="686" alt="image" src="https://github.com/user-attachments/assets/6b16c28e-5f04-42e3-818a-0d7a209ba174" />
+  
 
 
 4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**
