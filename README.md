@@ -42,8 +42,7 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
 3. **Path Smoothing (`code/path_smoother_node.py`, `waypoints/smoothed_path.csv`, `evidence/track2_path_comparison.png`):**
    - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator`ts_per_meter = 10.0`, `safety_radius = 0.18 m`).
    - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
-   - source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID=2
+     
 
 rviz2 -d ~/autodrive_ws/config/track2_path.rviz
    - <img width="1200" height="686" alt="image" src="https://github.com/user-attachments/assets/6b16c28e-5f04-42e3-818a-0d7a209ba174" />
