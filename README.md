@@ -40,8 +40,10 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
    - Planned from `(2.492, -7.395)` to `(1.192, -7.395)` yielding `657` waypoints (`38.27 m`, minimum wall clearance `0.424 m`).
 
 3. **Path Smoothing (`code/path_smoother_node.py`, `waypoints/smoothed_path.csv`, `evidence/track2_path_comparison.png`):**
-   - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator` (`points_per_meter = 10.0`, `safety_radius = 0.18 m`).
+   - Douglas-Peucker (`simplify_epsilon = 0.15 m`, reducing `657 -> 23` control points) + `scipy.interpolate.PchipInterpolator`ts_per_meter = 10.0`, `safety_radius = 0.18 m`).
    - Generated `376` monotonic waypoints (`38.36 m`, **`0.550 m` minimum wall clearance**; closed to `387` loop points at runtime).
+   - <img width="1200" height="686" alt="image" src="https://github.com/user-attachments/assets/6b16c28e-5f04-42e3-818a-0d7a209ba174" />
+
 
 4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**
 5. Two car moving link=https://youtu.be/4ZSzDftGLkg
