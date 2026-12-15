@@ -1,6 +1,5 @@
 # F1TENTH Autonomous Racing — Track 2 (<img width="1401" height="729" alt="image" src="https://github.com/user-attachments/assets/6ee9384b-00dc-4416-896f-3d443e23e0a2" />
 
-
 Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, videos, maps, waypoints, and ROSBags for **Track 2 *<img width="1126" height="953" alt="Screenshot from 2026-12-03 03-19-54" src="https://github.com/user-attachments/assets/7aca234e-af9e-40a7-b472-8a52271f9ae8" />
  covering:
 1. **Mapping** (Full-circuit LiDAR occupancy grid + zero-drift `0.05 m/px` `map`-frame grid)
