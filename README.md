@@ -7,9 +7,6 @@ Complete ROS 2 Humble + AutoDRIVE Simulator implementation, evidence logs, video
 2. **Global Path Planning** (Centering-weighted 8-connected Dijkstra with `robot_radius = 0.40 m`)
 3. **Path Smoothing** (Douglas-Peucker simplification + $C^1$ PCHIP spline interpolation)
 4. **Control & 2-Car Multi-Agent Racing** (Pure Pursuit + Smith command-history latency prediction + feedforward speed PID across 10 consecutive laps with 2 simultaneous vehicles)
-
----
-
 ## Verified Performance Summary (Track 2)
 
 | Vehicle / Run | Laps Completed | Recorded Lap Times (s) | Best Lap | Collisions | Evidence |
