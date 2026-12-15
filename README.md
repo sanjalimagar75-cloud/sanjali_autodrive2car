@@ -116,7 +116,102 @@ ros2 topic echo /raw_path --once
   
 
 
-4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**
+4. **Control & 2-Car Multi-Agent Racing (`code/pid_controller_node.py`, `code/unity_scripts/SetupTrack2_2Cars.cs`, `code/autodrive_f1tenth_2cars/`):**## Controller Used (Both Robots)
+
+Both robots run the **same controller code**, [`code/pid_controller_node.py`](code/pid_controller_node.py), as two separate ROS 2 nodes. Each car only differs by its parameter file (vehicle frame, command topics and speed limits).
+
+| | Steering control | Speed control |
+|---|---|---|
+| **Method** | **Pure Pursuit** (geometric path tracking, `wheelbase_m = 0.33`, `min_lookahead_m = 0.62`) with a steering slew-rate limiter | **Feedforward + PID** on estimated speed (`kp = 0.25`, `ki = 0.02`, `kd = 0.02`, feedforward `0.16` per m/s) |
+| **Extras** | Smith command-history latency compensation (`pipeline_delay_sec = 0.35 s`) | Curvature-lookahead speed scheduling (slows down in tight chicanes) |
+
+| | Car 1 (Black) | Car 2 (Cyan) |
+|---|---|---|
+| Node name | `pid_controller_node` | `pid_controller_car2` |
+| Config | [`config/track2_pid_test1.yaml`](config/track2_pid_test1.yaml) | [`config/track2_pid_car2.yaml`](config/track2_pid_car2.yaml) |
+| Vehicle frame | `f1tenth_1` | `f1tenth_2` |
+| Steering topic | `/autodrive/f1tenth_1/steering_command` | `/autodrive/f1tenth_2/steering_command` |
+| Throttle topic | `/autodrive/f1tenth_1/throttle_command` | `/autodrive/f1tenth_2/throttle_command` |
+| `base_speed` / `min_speed` | `1.20` / `0.78` m/s | `1.12` / `0.74` m/s |
+| `max_throttle` | `0.088` | `0.085` |
+
+Car 2 is deliberately set slightly slower than Car 1 so the two cars stay separated (minimum gap `1.418 m`). Both cars follow the same `waypoints/smoothed_path.csv`.
+
+<details>
+<summary><b>code/pid_controller_node.py</b> - PID class used for speed control (excerpt)</summary>
+
+```python
+class PID:
+    def __init__(self, kp, ki, kd, integral_limit=1.0, output_limit=None):
+        self.kp = kp
+        self.ki = ki
+        self.kd = kd
+        self.integral_limit = integral_limit
+        self.output_limit = output_limit
+        self._integral = 0.0
+        self._prev_error = 0.0
+        self._prev_error_valid = False
+
+    def reset(self):
+        self._integral = 0.0
+        self._prev_error = 0.0
+        self._prev_error_valid = False
+
+    def update(self, error: float, dt: float) -> float:
+        if dt <= 0.0:
+            return 0.0
+
+        p_term = self.kp * error
+
+        tentative_integral = self._integral + error * dt
+        tentative_integral = max(-self.integral_limit, min(self.integral_limit, tentative_integral))
+        i_term = self.ki * tentative_integral
+
+        if self._prev_error_valid:
+            derivative = (error - self._prev_error) / dt
+        else:
+            derivative = 0.0
+        d_term = self.kd * derivative
+
+        output = p_term + i_term + d_term
+
+        if self.output_limit is not None:
+            clamped = max(-self.output_limit, min(self.output_limit, output))
+            saturated = clamped != output
+            # Anti-windup: if we are already saturated AND the error keeps pushing
+            # in the same direction, do NOT commit the tentative integral (this
+            # prevents it from growing while the output cannot do anything more,
+            # which would cause overshoot once the saturation is released).
+            if not (saturated and (error > 0) == (output > 0)):
+                self._integral = tentative_integral
+            output = clamped
+        else:
+            self._integral = tentative_integral
+
+        self._prev_error = error
+        self._prev_error_valid = True
+        return output
+```
+
+The full node (`1409` lines, Pure Pursuit, latency compensation and lap tracking) is in [`code/pid_controller_node.py`](code/pid_controller_node.py).
+
+</details>
+
+### Run both cars
+
+```bash
+# Car 1
+ros2 run f1tenth_pid_controller pid_controller_node --ros-args \
+  --params-file config/track2_pid_test1.yaml
+
+# Car 2 (separate terminal)
+ros2 run f1tenth_pid_controller pid_controller_node --ros-args \
+  -r __node:=pid_controller_car2 \
+  -r /pid_controller/closed_path:=/pid_controller_car2/closed_path \
+  --params-file config/track2_pid_car2.yaml
+```
+
+Or run both together with [`scripts/run_2cars_test.sh`](scripts/run_2cars_test.sh).
 5. Two car moving link=https://youtu.be/4ZSzDftGLkg
    - Pure Pursuit (`wheelbase_m = 0.33`, `min_lookahead_m = 0.62` tuned for Track 2's `0.427 m` minimum chicane radius) with Smith command-history forward delay compensation (`pipeline_delay_sec = 0.35 s`) and curvature-lookahead speed scheduling.
    - Multi-vehicle Unity scene setup (`SetupTrack2_2Cars.cs`) + AutoDRIVE ROS 2 dual-car bridge (`f1tenth_1` Black, `f1tenth_2` Cyan) racing simultaneously with zero collisions (`1.418 m` minimum racing gap).
