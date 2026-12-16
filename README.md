@@ -209,7 +209,8 @@ ros2 run f1tenth_pid_controller pid_controller_node --ros-args \
 ```
 
 Or run both together with [`scripts/run_2cars_test.sh`](scripts/run_2cars_test.sh).
-5. Two car moving link=https://youtu.be/4ZSzDftGLkg
+
+5. Two car moving link=https://youtu.be/PWo6lcOYzFk
    - Pure Pursuit (`wheelbase_m = 0.33`, `min_lookahead_m = 0.62` tuned for Track 2's `0.427 m` minimum chicane radius) with Smith command-history forward delay compensation (`pipeline_delay_sec = 0.35 s`) and curvature-lookahead speed scheduling.
    - Multi-vehicle Unity scene setup (`SetupTrack2_2Cars.cs`) + AutoDRIVE ROS 2 dual-car bridge (`f1tenth_1` Black, `f1tenth_2` Cyan) racing simultaneously with zero collisions (`1.418 m` minimum racing gap).
 
